@@ -28,6 +28,12 @@ A CLI [skills](https://github.com/vercel-labs/skills) coloca a skill onde o seu 
 npx skills add mankidev/antialgorithm
 ```
 
+Com bun:
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 Ou clone na pasta de skills do seu agente:
 
 ```
@@ -42,9 +48,31 @@ No Claude Code ela também se instala como plugin (em versões anteriores à 2.1
 
 Os scripts precisam de Python 3. O `check.py` também precisa de numpy, Pillow e `rsvg-convert` (ou do pacote cairosvg).
 
+### Instalar as dependências dos scripts
+
+Os pacotes estão listados em `scripts/pyproject.toml`. Com o [uv](https://docs.astral.sh/uv/):
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+O `cairosvg` também precisa da biblioteca de sistema cairo, veja [CairoSVG](https://github.com/Kozea/CairoSVG).
+
+### Só quando você pedir
+
+A skill carrega sozinha em qualquer escolha criativa deixada em aberto. Se você quer os resultados de sempre por padrão e esta skill só em alguns pedidos, torne-a opt-in: troque a linha `description` no início do `SKILL.md` por esta.
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+Depois peça quando quiser, por exemplo: "Design a poster for this, use antialgorithm." Os pedidos que não a solicitam recebem a resposta habitual do agente.
+
 ## Scripts
 
-`seed.py` sorteia um ponto de partida quando o pedido traz pouca informação. Uma semente visual dá um método de feitura, cores, layout, tipografia, um verbo e uma escala para a ideia, um cenário, uma região e, em metade das vezes, um objeto. Uma semente de texto dá uma voz, uma forma de entrar e um registro. Uma semente de ideia dá um verbo, uma restrição, uma escala e uma pressão. Ela usa a aleatoriedade do sistema, então duas pessoas que mandam o mesmo prompt começam em lugares diferentes. Também salva cada semente em `~/.local/state/antialgorithm/history.jsonl` (dentro de `$XDG_STATE_HOME`, se estiver definido) e pula os valores das últimas, para que as suas sementes não se repitam de uma sessão para outra. Atualizações do plugin não mexem nesse arquivo. `--keep "axis=value"` fixa um eixo, o que permite manter o tema e sortear só a aparência.
+`seed.py` sorteia um ponto de partida quando o pedido traz pouca informação. Uma semente visual dá um método de feitura, cores, layout, tipografia, um verbo e uma escala para a ideia, um cenário, uma região e, em metade das vezes, um objeto. Uma semente de texto dá uma voz, uma forma de entrar e um registro. Uma semente de ideia dá um verbo, uma restrição, uma escala e uma pressão. As sementes de texto e de ideia também dão um cenário, uma região e um objeto. Ela usa a aleatoriedade do sistema, então duas pessoas que mandam o mesmo prompt começam em lugares diferentes. Também salva cada semente em `~/.local/state/antialgorithm/history.jsonl` (dentro de `$XDG_STATE_HOME`, se estiver definido) e pula os valores das últimas, para que as suas sementes não se repitam de uma sessão para outra. Atualizações do plugin não mexem nesse arquivo. `--keep "axis=value"` fixa um eixo, o que permite manter o tema e sortear só a aparência.
 
 `moves.py` guarda um registro curto do lance principal de cada resposta que foge do óbvio, como "neon tube wall, almost no type". O modelo lê esse registro antes de mostrar um trabalho novo, assim não repete um lance só porque ele funcionou da última vez.
 

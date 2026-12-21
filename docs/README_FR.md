@@ -28,6 +28,12 @@ La CLI [skills](https://github.com/vercel-labs/skills) le place là où votre ag
 npx skills add mankidev/antialgorithm
 ```
 
+Avec bun :
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 Ou clonez-le dans le dossier de skills de votre agent :
 
 ```
@@ -42,9 +48,31 @@ Dans Claude Code, il s'installe aussi comme plugin (sur les versions antérieure
 
 Les scripts demandent Python 3. `check.py` demande aussi numpy, Pillow et `rsvg-convert` (ou le paquet cairosvg).
 
+### Installer les dépendances des scripts
+
+Les paquets sont listés dans `scripts/pyproject.toml`. Avec [uv](https://docs.astral.sh/uv/) :
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg` a aussi besoin de la bibliothèque système cairo, voir [CairoSVG](https://github.com/Kozea/CairoSVG).
+
+### Seulement sur demande
+
+La skill se charge d'elle-même dès qu'un choix créatif reste ouvert. Si vous voulez vos résultats habituels par défaut et cette skill seulement pour certaines demandes, rendez-la opt-in : remplacez la ligne `description` en haut de `SKILL.md` par celle-ci.
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+Demandez-la ensuite quand vous en avez besoin, par exemple : "Design a poster for this, use antialgorithm." Les demandes qui ne la réclament pas reçoivent la réponse habituelle de l'agent.
+
 ## Scripts
 
-`seed.py` tire un point de départ quand la demande est maigre. Une graine visuelle donne une façon de fabriquer, des couleurs, une mise en page, une typo, un verbe et une échelle pour l'idée, un décor, une région et, une fois sur deux, un objet. Une graine de texte donne une voix, une entrée en matière et un registre. Une graine d'idée donne un verbe, une contrainte, une échelle et une pression. Elle puise dans l'aléa du système, donc deux personnes qui envoient le même prompt partent de deux endroits différents. Chaque graine est aussi enregistrée dans `~/.local/state/antialgorithm/history.jsonl` (sous `$XDG_STATE_HOME` si la variable existe), et les valeurs des dernières sont évitées, pour que vos graines ne se répètent pas d'une session à l'autre. Les mises à jour du plugin ne touchent pas ce fichier. `--keep "axis=value"` bloque un axe, ce qui permet de garder un sujet et de ne retirer que l'apparence.
+`seed.py` tire un point de départ quand la demande est maigre. Une graine visuelle donne une façon de fabriquer, des couleurs, une mise en page, une typo, un verbe et une échelle pour l'idée, un décor, une région et, une fois sur deux, un objet. Une graine de texte donne une voix, une entrée en matière et un registre. Une graine d'idée donne un verbe, une contrainte, une échelle et une pression. Les graines de texte et d'idée donnent aussi un décor, une région et un objet. Elle puise dans l'aléa du système, donc deux personnes qui envoient le même prompt partent de deux endroits différents. Chaque graine est aussi enregistrée dans `~/.local/state/antialgorithm/history.jsonl` (sous `$XDG_STATE_HOME` si la variable existe), et les valeurs des dernières sont évitées, pour que vos graines ne se répètent pas d'une session à l'autre. Les mises à jour du plugin ne touchent pas ce fichier. `--keep "axis=value"` bloque un axe, ce qui permet de garder un sujet et de ne retirer que l'apparence.
 
 `moves.py` tient un court journal du coup principal derrière chaque réponse qui s'écarte du choix par défaut, par exemple "neon tube wall, almost no type". Le modèle le lit avant de montrer un nouveau travail, pour ne pas reprendre un coup simplement parce qu'il a marché la dernière fois.
 
