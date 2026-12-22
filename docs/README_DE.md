@@ -28,6 +28,12 @@ Die [skills](https://github.com/vercel-labs/skills)-CLI legt ihn dort ab, wo dei
 npx skills add mankidev/antialgorithm
 ```
 
+Mit bun:
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 Oder klone ihn in den Skills-Ordner deines Agenten:
 
 ```
@@ -42,9 +48,31 @@ In Claude Code lässt er sich auch als Plugin installieren (in Versionen vor 2.1
 
 Die Skripte brauchen Python 3. `check.py` braucht außerdem numpy, Pillow und `rsvg-convert` (oder das Paket cairosvg).
 
+### Die Abhängigkeiten der Skripte installieren
+
+Die Pakete stehen in `scripts/pyproject.toml`. Mit [uv](https://docs.astral.sh/uv/):
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg` braucht außerdem die System-Bibliothek cairo, siehe [CairoSVG](https://github.com/Kozea/CairoSVG).
+
+### Nur auf Wunsch
+
+Der Skill lädt sich bei jeder offenen kreativen Entscheidung von selbst. Wenn du standardmäßig deine gewohnten Ergebnisse willst und diesen Skill nur bei manchen Anfragen, mach ihn zum Opt-in: Ersetze die `description`-Zeile am Anfang von `SKILL.md` durch diese.
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+Frag dann danach, wenn du ihn willst, zum Beispiel: "Design a poster for this, use antialgorithm." Anfragen, die ihn nicht verlangen, bekommen die übliche Antwort des Agenten.
+
 ## Skripte
 
-`seed.py` würfelt einen Startpunkt, wenn die Anfrage wenig hergibt. Ein visueller Seed liefert eine Herstellungsweise, Farben, Layout, Schrift, ein Verb und einen Maßstab für die Idee, einen Schauplatz, eine Region und in der Hälfte der Fälle einen Gegenstand. Ein Text-Seed liefert eine Stimme, einen Einstieg und ein Register. Ein Ideen-Seed liefert ein Verb, eine Einschränkung, einen Maßstab und einen Druck. Er nutzt den Zufall des Systems, daher starten zwei Leute mit demselben Prompt an verschiedenen Stellen. Außerdem speichert er jeden Seed in `~/.local/state/antialgorithm/history.jsonl` (unter `$XDG_STATE_HOME`, wenn das gesetzt ist) und überspringt Werte der letzten paar, damit sich deine Seeds von Sitzung zu Sitzung nicht wiederholen. Plugin-Updates lassen diese Datei in Ruhe. `--keep "axis=value"` hält eine Achse fest, so bleibt das Thema und nur der Look wird neu gewürfelt.
+`seed.py` würfelt einen Startpunkt, wenn die Anfrage wenig hergibt. Ein visueller Seed liefert eine Herstellungsweise, Farben, Layout, Schrift, ein Verb und einen Maßstab für die Idee, einen Schauplatz, eine Region und in der Hälfte der Fälle einen Gegenstand. Ein Text-Seed liefert eine Stimme, einen Einstieg und ein Register. Ein Ideen-Seed liefert ein Verb, eine Einschränkung, einen Maßstab und einen Druck. Text- und Ideen-Seeds liefern außerdem einen Schauplatz, eine Region und einen Gegenstand. Er nutzt den Zufall des Systems, daher starten zwei Leute mit demselben Prompt an verschiedenen Stellen. Außerdem speichert er jeden Seed in `~/.local/state/antialgorithm/history.jsonl` (unter `$XDG_STATE_HOME`, wenn das gesetzt ist) und überspringt Werte der letzten paar, damit sich deine Seeds von Sitzung zu Sitzung nicht wiederholen. Plugin-Updates lassen diese Datei in Ruhe. `--keep "axis=value"` hält eine Achse fest, so bleibt das Thema und nur der Look wird neu gewürfelt.
 
 `moves.py` führt ein kurzes Protokoll über den Hauptzug jeder Antwort, die vom Naheliegenden abweicht, etwa "neon tube wall, almost no type". Das Modell liest es, bevor es neue Arbeit zeigt, und greift so nicht zu einem Zug, nur weil er beim letzten Mal funktioniert hat.
 
