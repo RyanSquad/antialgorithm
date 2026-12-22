@@ -28,6 +28,12 @@
 npx skills add mankidev/antialgorithm
 ```
 
+使用 bun：
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 或者把它克隆到你的智能体的 skills 文件夹：
 
 ```
@@ -42,9 +48,31 @@ git clone https://github.com/mankidev/antialgorithm <skills 文件夹>/antialgor
 
 脚本需要 Python 3。`check.py` 还需要 numpy、Pillow 和 `rsvg-convert`（或 cairosvg 包）。
 
+### 安装脚本依赖
+
+依赖包列在 `scripts/pyproject.toml` 中。使用 [uv](https://docs.astral.sh/uv/)：
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg` 还需要 cairo 系统库，参见 [CairoSVG](https://github.com/Kozea/CairoSVG)。
+
+### 只在你要求时使用
+
+只要还有没定下来的创意选择，这个技能就会自动加载。如果你平时想要通常的结果，只在部分请求里使用这个技能，可以把它改成按需启用：把 `SKILL.md` 顶部的 `description` 一行换成下面这一行。
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+之后在需要时提出来就行，例如：“给这个设计一张海报，用 antialgorithm。”没有提出要求的请求会得到智能体通常的回答。
+
 ## 脚本
 
-`seed.py` 在请求信息太少时掷出一个起点。视觉种子给出制作方法、配色、版式、字体、用于构思的一个动词和一个尺度、一个场景、一个地区，有一半的概率还会给出一个物件。文字种子给出一种口吻、一个切入角度和一种语域。点子种子给出一个动词、一个限制、一个尺度和一种压力。它取自系统随机源，所以两个人发送同一个提示词也会从不同的地方开始。它还会把每个种子保存到 `~/.local/state/antialgorithm/history.jsonl`（设置了 `$XDG_STATE_HOME` 时保存在其下），并跳过最近几次用过的值，所以你自己的种子不会在不同会话之间重复。插件更新不会动这个文件。`--keep "axis=value"` 可以固定某个轴，保留主题，只重新掷外观。
+`seed.py` 在请求信息太少时掷出一个起点。视觉种子给出制作方法、配色、版式、字体、用于构思的一个动词和一个尺度、一个场景、一个地区，有一半的概率还会给出一个物件。文字种子给出一种口吻、一个切入角度和一种语域。点子种子给出一个动词、一个限制、一个尺度和一种压力。文字种子和点子种子还会给出一个场景、一个地区和一个物件。它取自系统随机源，所以两个人发送同一个提示词也会从不同的地方开始。它还会把每个种子保存到 `~/.local/state/antialgorithm/history.jsonl`（设置了 `$XDG_STATE_HOME` 时保存在其下），并跳过最近几次用过的值，所以你自己的种子不会在不同会话之间重复。插件更新不会动这个文件。`--keep "axis=value"` 可以固定某个轴，保留主题，只重新掷外观。
 
 `moves.py` 为每个避开默认选择的回答记下它的主要手法，例如 "neon tube wall, almost no type"。模型在展示新作品前会先读它，这样就不会仅仅因为某个手法上次奏效就再用一次。
 

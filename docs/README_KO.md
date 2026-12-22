@@ -28,6 +28,12 @@
 npx skills add mankidev/antialgorithm
 ```
 
+bun을 쓴다면:
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 또는 에이전트의 skills 폴더에 클론하세요:
 
 ```
@@ -42,9 +48,31 @@ Claude Code에서는 플러그인으로도 설치됩니다 (2.1.275 이전 버�
 
 스크립트에는 Python 3이 필요합니다. `check.py`에는 numpy, Pillow, `rsvg-convert`(또는 cairosvg 패키지)도 필요합니다.
 
+### 스크립트 의존성 설치
+
+패키지 목록은 `scripts/pyproject.toml`에 있습니다. [uv](https://docs.astral.sh/uv/)를 쓴다면:
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg`에는 cairo 시스템 라이브러리도 필요합니다. [CairoSVG](https://github.com/Kozea/CairoSVG)를 참고하세요.
+
+### 요청할 때만 쓰기
+
+이 스킬은 정해지지 않은 창작 선택이 있으면 알아서 불러와집니다. 평소에는 늘 받던 결과를 원하고 일부 요청에서만 이 스킬을 쓰고 싶다면 옵트인으로 바꾸세요. `SKILL.md` 맨 위의 `description` 줄을 아래 줄로 바꾸면 됩니다.
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+그다음 원할 때 요청하세요. 예: "이걸로 포스터를 디자인해 줘, antialgorithm을 써서." 요청하지 않은 작업에는 에이전트가 평소처럼 답합니다.
+
 ## 스크립트
 
-`seed.py`는 요청에 정보가 적을 때 출발점을 굴려서 정합니다. 시각 시드는 제작 방식, 색, 레이아웃, 글꼴, 아이디어를 위한 동사와 규모, 배경, 지역, 그리고 두 번에 한 번은 사물 하나를 줍니다. 텍스트 시드는 목소리, 들어가는 방식, 말투를 줍니다. 아이디어 시드는 동사, 제약, 규모, 압박을 줍니다. 시스템 난수를 쓰기 때문에 같은 프롬프트를 보낸 두 사람도 서로 다른 곳에서 시작합니다. 시드마다 `~/.local/state/antialgorithm/history.jsonl`(`$XDG_STATE_HOME`이 설정되어 있으면 그 아래)에 저장하고 최근 몇 번의 값은 건너뛰어서, 내 시드가 세션마다 반복되지 않습니다. 플러그인을 업데이트해도 이 파일은 그대로입니다. `--keep "axis=value"`로 축 하나를 고정하면 주제는 두고 겉모습만 다시 굴릴 수 있습니다.
+`seed.py`는 요청에 정보가 적을 때 출발점을 굴려서 정합니다. 시각 시드는 제작 방식, 색, 레이아웃, 글꼴, 아이디어를 위한 동사와 규모, 배경, 지역, 그리고 두 번에 한 번은 사물 하나를 줍니다. 텍스트 시드는 목소리, 들어가는 방식, 말투를 줍니다. 아이디어 시드는 동사, 제약, 규모, 압박을 줍니다. 텍스트 시드와 아이디어 시드는 배경, 지역, 사물 하나도 줍니다. 시스템 난수를 쓰기 때문에 같은 프롬프트를 보낸 두 사람도 서로 다른 곳에서 시작합니다. 시드마다 `~/.local/state/antialgorithm/history.jsonl`(`$XDG_STATE_HOME`이 설정되어 있으면 그 아래)에 저장하고 최근 몇 번의 값은 건너뛰어서, 내 시드가 세션마다 반복되지 않습니다. 플러그인을 업데이트해도 이 파일은 그대로입니다. `--keep "axis=value"`로 축 하나를 고정하면 주제는 두고 겉모습만 다시 굴릴 수 있습니다.
 
 `moves.py`는 기본값을 피한 답마다 그 중심이 된 수를 짧게 기록합니다. 예: "neon tube wall, almost no type". 모델은 새 작업을 보여 주기 전에 이 기록을 읽기 때문에, 지난번에 통했다는 이유만으로 같은 수를 다시 쓰지 않습니다.
 
