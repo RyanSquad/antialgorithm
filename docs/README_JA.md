@@ -28,6 +28,12 @@
 npx skills add mankidev/antialgorithm
 ```
 
+bun を使う場合：
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 または、エージェントの skills フォルダにクローンします：
 
 ```
@@ -42,9 +48,31 @@ Claude Code ではプラグインとしても入れられます（2.1.275 より
 
 スクリプトには Python 3 が必要です。`check.py` にはさらに numpy、Pillow、`rsvg-convert`（または cairosvg パッケージ）が必要です。
 
+### スクリプトの依存パッケージのインストール
+
+パッケージは `scripts/pyproject.toml` に書かれています。[uv](https://docs.astral.sh/uv/) を使う場合：
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg` にはさらに cairo のシステムライブラリが必要です。[CairoSVG](https://github.com/Kozea/CairoSVG) を参照してください。
+
+### 頼んだときだけ使う
+
+このスキルは、創作上の選択が決まっていないと自動で読み込まれます。普段はいつもどおりの結果がほしく、このスキルは一部の依頼でだけ使いたい場合は、オプトインにしてください。`SKILL.md` の先頭にある `description` の行を次の行に置き換えます。
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+あとは使いたいときに頼んでください。たとえば「これのポスターをデザインして。antialgorithm を使って。」のようにです。antialgorithm を指定していない依頼には、エージェントのいつもの答えが返ります。
+
 ## スクリプト
 
-`seed.py` は、依頼の情報が少ないときに出発点をサイコロで決めます。ビジュアル用のシードは、制作手法、配色、レイアウト、書体、アイデアのための動詞とスケール、舞台、地域、そして2回に1回は物をひとつ出します。テキスト用のシードは、語りの声、入り方、文体を出します。アイデア用のシードは、動詞、制約、スケール、プレッシャーを出します。システムの乱数を使うので、同じプロンプトを送った2人でも出発点が変わります。各シードは `~/.local/state/antialgorithm/history.jsonl`（`$XDG_STATE_HOME` が設定されていればその下）に保存され、直近のいくつかで出た値は避けるので、自分のシードがセッションをまたいで繰り返されることもありません。プラグインを更新してもこのファイルは残ります。`--keep "axis=value"` で軸をひとつ固定でき、題材はそのままに見た目だけを振り直せます。
+`seed.py` は、依頼の情報が少ないときに出発点をサイコロで決めます。ビジュアル用のシードは、制作手法、配色、レイアウト、書体、アイデアのための動詞とスケール、舞台、地域、そして2回に1回は物をひとつ出します。テキスト用のシードは、語りの声、入り方、文体を出します。アイデア用のシードは、動詞、制約、スケール、プレッシャーを出します。テキスト用とアイデア用のシードは、さらに舞台、地域、物をひとつ出します。システムの乱数を使うので、同じプロンプトを送った2人でも出発点が変わります。各シードは `~/.local/state/antialgorithm/history.jsonl`（`$XDG_STATE_HOME` が設定されていればその下）に保存され、直近のいくつかで出た値は避けるので、自分のシードがセッションをまたいで繰り返されることもありません。プラグインを更新してもこのファイルは残ります。`--keep "axis=value"` で軸をひとつ固定でき、題材はそのままに見た目だけを振り直せます。
 
 `moves.py` は、デフォルトを避けた回答ごとに、その中心になった手を短く記録します。たとえば "neon tube wall, almost no type" のようにです。モデルは新しい作品を見せる前にこれを読むので、前回うまくいったというだけで同じ手を使い回すことがなくなります。
 

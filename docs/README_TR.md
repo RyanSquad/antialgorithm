@@ -28,6 +28,12 @@ Yaratıcı işler için ajan skill'i: isim, hikâye, oyun fikri, poster, arayüz
 npx skills add mankidev/antialgorithm
 ```
 
+bun ile:
+
+```
+bunx --bun skills add mankidev/antialgorithm
+```
+
 Ya da ajanının skills klasörüne klonla:
 
 ```
@@ -41,6 +47,28 @@ Claude Code'da plugin olarak da kurulur (2.1.275'ten eski sürümlerde önce `/p
 ```
 
 Betikler Python 3 ister. `check.py` ayrıca numpy, Pillow ve `rsvg-convert` (ya da cairosvg paketi) ister.
+
+### Betik bağımlılıklarını kurmak
+
+Paketler `scripts/pyproject.toml` içinde listelenir. [uv](https://docs.astral.sh/uv/) ile:
+
+```
+uv venv
+source .venv/bin/activate
+uv pip install -r scripts/pyproject.toml --extra cairo
+```
+
+`cairosvg` ayrıca cairo sistem kütüphanesini ister, bkz. [CairoSVG](https://github.com/Kozea/CairoSVG).
+
+### Sadece istediğinde
+
+Skill, açık bırakılmış her yaratıcı seçimde kendiliğinden yüklenir. Varsayılan olarak alıştığın sonuçları istiyor ve bu skill'i sadece bazı isteklerde kullanmak istiyorsan onu isteğe bağlı yap: `SKILL.md` dosyasının başındaki `description` satırını şununla değiştir.
+
+```
+description: 'Opt-in. Use only when the user asks for antialgorithm by name, or asks to move away from the safe, average pick in creative work such as ideas, names, story, visual style, posters, layouts or interfaces. Do not load it on your own for ordinary creative requests.'
+```
+
+Sonra istediğinde iste, örneğin: "Bunun için bir poster tasarla, antialgorithm kullan." Bunu istemeyen istekler ajanın her zamanki cevabını alır.
 
 ## Betikler
 
